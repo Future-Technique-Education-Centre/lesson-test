@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>藥時提 — 讓愛準時，守護父母每一餐的用藥安全</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts 思源黑體與 Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#F2F9F8',
+              100: '#DFF1EE',
+              200: '#BFE3DD',
+              500: '#1D8A7E', // 溫暖醫療薄荷青
+              600: '#156E64', // 深青主色
+              700: '#115850',
+              900: '#0A3631',
+            },
+            cream: {
+              50: '#FAF9F6', // 柔和米白背景
+              100: '#F3F1EC',
+            },
+            warm: {
+              accent: '#E87A5D', // 溫暖珊瑚橘（行動呼籲/重點提示）
+              accentHover: '#D66649',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 自訂呼吸燈動畫，模擬智能藥盒提醒光環 */
+    @keyframes pulseRing {
+      0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(29, 138, 126, 0.5);
+      }
+      70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 12px rgba(29, 138, 126, 0);
+      }
+      100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(29, 138, 126, 0);
+      }
+    }
+    .pillbox-pulse {
+      animation: pulseRing 2.5s infinite;
+    }
+  </style>
+</head>
+<body class="bg-cream-50 text-slate-800 font-sans antialiased selection:bg-brand-200 selection:text-brand-900">
+
+  <!-- ==================== 1. 頂部導覽列 ==================== -->
+  <header class="sticky top-0 z-40 bg-cream-50/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <!-- 品牌標誌 -->
+      <a href="#" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm group-hover:bg-brand-700 transition-colors">
+          <!-- 藥盒與愛心結合 SVG 圖示 -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="4" />
+            <path d="M12 5v14M3 12h18" stroke-opacity="0.4"/>
+            <path d="M8.5 9.5c.6-.6 1.5-.6 2.1 0l.4.4.4-.4c.6-.6 1.5-.6 2.1 0 .6.6.6 1.5 0 2.1L11 14l-2.5-2.4c-.6-.6-.6-1.5 0-2.1z" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-xl sm:text-2xl font-black tracking-tight text-brand-900">藥時提</span>
+          <span class="text-[11px] font-medium text-brand-600 -mt-1 hidden sm:block">智能長輩用藥守護</span>
+        </div>
+      </a>
+
+      <!-- 桌面版快速跳轉連結 -->
+      <nav class="hidden md:flex items-center gap-8 text-base font-medium text-slate-600">
+        <a href="#pain-points" class="hover:text-brand-600 transition-colors py-2">痛點共鳴</a>
+        <a href="#how-it-works" class="hover:text-brand-600 transition-colors py-2">運作方式</a>
+        <a href="#pricing" class="hover:text-brand-600 transition-colors py-2">月費方案</a>
+      </nav>
+
+      <!-- 右側 CTA 與手機版選單按鈕 -->
+      <div class="flex items-center gap-3">
+        <a href="#pricing" class="inline-flex items-center justify-center px-4 py-2 sm:px-5 sm:py-2.5 text-sm sm:text-base font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition-all">
+          了解方案
+        </a>
+        <!-- 手機版漢堡按鈕 -->
+        <button id="mobile-menu-btn" type="button" aria-label="開啟導覽選單" class="md:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-200/60 focus:outline-none">
+          <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+          <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 手機版展開選單 -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+      <a href="#pain-points" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-bold text-slate-700 hover:bg-brand-50 hover:text-brand-700">痛點共鳴</a>
+      <a href="#how-it-works" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-bold text-slate-700 hover:bg-brand-50 hover:text-brand-700">運作方式</a>
+      <a href="#pricing" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-bold text-slate-700 hover:bg-brand-50 hover:text-brand-700">月費方案</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== 2. 首屏主視覺 (Hero Section) ==================== -->
+    <section class="relative overflow-hidden pt-10 pb-16 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28">
+      <!-- 背景柔和裝飾光暈 -->
+      <div class="absolute top-0 right-0 -translate-y-12 translate-x-1/4 w-96 h-96 bg-brand-100/70 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute bottom-0 left-0 translate-y-1/4 -translate-x-1/4 w-80 h-80 bg-amber-100/50 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          
+          <!-- 左側文案區 -->
+          <div class="lg:col-span-7 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-100 text-brand-700 text-sm font-bold mb-6">
+              <span class="w-2 h-2 rounded-full bg-brand-500 animate-ping"></span>
+              專為有年長父母的上班族設計
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl lg:text-[2.75rem] font-black text-slate-900 leading-[1.25] tracking-tight mb-6">
+              藥時提 — 讓愛準時，<br class="hidden sm:inline" />
+              <span class="text-brand-600">守護父母每一餐的用藥安全</span>
+            </h1>
+
+            <p class="text-lg sm:text-xl text-slate-600 leading-relaxed mb-8 max-w-2xl mx-auto lg:mx-0 font-medium">
+              忙碌上班不擔心，智能藥盒替您溫柔提醒長輩準時服藥。免學複雜 App、聲光直覺引導，子女手機即時同步安心。
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+              <a href="#pricing" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 text-lg font-bold text-white bg-warm-accent hover:bg-warm-accentHover rounded-2xl shadow-lg shadow-warm-accent/25 transition-all transform hover:-translate-y-0.5">
+                <span>立即查看月費方案</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </a>
+              <a href="#how-it-works" class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-4 text-base sm:text-lg font-bold text-brand-700 bg-white hover:bg-brand-50 border-2 border-brand-200 rounded-2xl transition-colors">
+                3 步驟了解運作
+              </a>
+            </div>
+
+            <!-- 信任數據簡述 -->
+            <div class="mt-10 pt-6 border-t border-slate-200/80 grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0 text-center lg:text-left">
+              <div>
+                <p class="text-2xl sm:text-3xl font-black text-brand-700">98.5%</p>
+                <p class="text-xs sm:text-sm text-slate-500 font-medium">長輩準時服藥率</p>
+              </div>
+              <div>
+                <p class="text-2xl sm:text-3xl font-black text-brand-700">0 門檻</p>
+                <p class="text-xs sm:text-sm text-slate-500 font-medium">長輩無需操作手機</p>
+              </div>
+              <div>
+                <p class="text-2xl sm:text-3xl font-black text-brand-700">即時推播</p>
+                <p class="text-xs sm:text-sm text-slate-500 font-medium">開盒取藥秒通知</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側：智能藥盒模擬狀態互動卡片 -->
+          <div class="lg:col-span-5">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/70 border border-slate-100 relative">
+              <!-- 頂部狀態標籤 -->
+              <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                  <span class="text-sm font-bold text-slate-700">客廳智能藥盒・連線中</span>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700">今日狀態模擬</span>
+              </div>
+
+              <!-- 模擬藥盒視覺圖示 -->
+              <div class="bg-cream-50 rounded-2xl p-5 border border-slate-200/80 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <p class="text-xs text-slate-500 font-medium">目前時段提醒</p>
+                    <p class="text-xl font-black text-slate-900">午餐飯後藥（12:30）</p>
+                  </div>
+                  <div id="demo-pillbox-icon" class="w-12 h-12 rounded-2xl bg-brand-600 text-white flex items-center justify-center pillbox-pulse">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- 四格藥盒視覺模擬 -->
+                <div class="grid grid-cols-4 gap-2.5 text-center">
+                  <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    <span class="block text-xs font-bold">早餐後</span>
+                    <span class="block text-lg mt-0.5">✓</span>
+                    <span class="block text-[10px]">08:15 已取</span>
+                  </div>
+                  <div id="demo-lunch-slot" class="p-2.5 rounded-xl bg-amber-50 border-2 border-amber-400 text-amber-900 shadow-sm transition-all">
+                    <span class="block text-xs font-bold">午餐後</span>
+                    <span id="demo-lunch-symbol" class="block text-lg mt-0.5">🔔</span>
+                    <span id="demo-lunch-status" class="block text-[10px] font-bold">閃燈語音中</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-400">
+                    <span class="block text-xs font-bold">晚餐後</span>
+                    <span class="block text-lg mt-0.5">•••</span>
+                    <span class="block text-[10px]">18:30 排程</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-400">
+                    <span class="block text-xs font-bold">睡前</span>
+                    <span class="block text-lg mt-0.5">•••</span>
+                    <span class="block text-[10px]">21:30 排程</span>
+                  </div>
+                </div>
+
+                <!-- 互動按鈕：體驗長輩開盒 -->
+                <button id="demo-take-pill-btn" type="button" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition-colors flex items-center justify-center gap-2">
+                  <span>點擊模擬「長輩打開藥盒取藥」</span>
+                </button>
+              </div>
+
+              <!-- 子女手機通知卡片 -->
+              <div id="demo-notification-card" class="flex items-start gap-3.5 p-4 rounded-2xl bg-brand-50 border border-brand-200 transition-all">
+                <div class="w-10 h-10 rounded-full bg-brand-600 text-white flex items-center justify-center shrink-0 font-bold text-sm">
+                  LINE
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between">
+                    <p class="text-sm font-bold text-brand-900">藥時提 安心通知</p>
+                    <span id="demo-notif-time" class="text-xs text-brand-600 font-medium">剛剛</span>
+                  </div>
+                  <p id="demo-notif-text" class="text-sm text-slate-700 mt-0.5 leading-snug">
+                    藥盒正溫柔語音提醒爸爸：「阿爸，中午飯後藥時間到囉！」
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 三個痛點區塊 ==================== -->
+    <section id="pain-points" class="py-16 sm:py-24 bg-white border-y border-slate-200/70">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+          <span class="text-sm font-bold tracking-wider uppercase text-brand-600 bg-brand-50 px-3.5 py-1.5 rounded-full">上班族子女的心聲</span>
+          <h2 class="mt-4 text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+            工作再忙，心裡總掛念著家裡的父母
+          </h2>
+          <p class="mt-3 text-base sm:text-lg text-slate-600">
+            慢性病用藥最怕漏吃或重複吃，但遠距關心往往力不從心⋯⋯
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+          <!-- 痛點一 -->
+          <div class="bg-cream-50 rounded-3xl p-7 sm:p-8 border border-slate-200/80 hover:border-brand-300 transition-all flex flex-col">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-6">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <span class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-2">痛點 01</span>
+            <h3 class="text-xl font-black text-slate-900 mb-3 leading-snug">
+              上班開會分身乏術，沒空天天打電話盯父母吃藥
+            </h3>
+            <p class="text-slate-600 leading-relaxed flex-1">
+              白天在公司開會、趕專案，等忙完想起要打電話時早已過了吃藥時間；天天打電話催促，有時還會讓長輩覺得被囉唆而產生壓力。
+            </p>
+          </div>
+
+          <!-- 痛點二 -->
+          <div class="bg-cream-50 rounded-3xl p-7 sm:p-8 border border-slate-200/80 hover:border-brand-300 transition-all flex flex-col">
+            <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center mb-6">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <span class="text-xs font-bold text-rose-700 uppercase tracking-wider mb-2">痛點 02</span>
+            <h3 class="text-xl font-black text-slate-900 mb-3 leading-snug">
+              長輩記憶力退化，常忘記吃藥或不小心重複服藥
+            </h3>
+            <p class="text-slate-600 leading-relaxed flex-1">
+              「我剛剛到底吃過血壓藥了沒？」長輩轉頭就忘，漏吃影響病情控制，若不小心多吃一次更可能引發低血糖或頭暈危險。
+            </p>
+          </div>
+
+          <!-- 痛點三 -->
+          <div class="bg-cream-50 rounded-3xl p-7 sm:p-8 border border-slate-200/80 hover:border-brand-300 transition-all flex flex-col">
+            <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center mb-6">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <span class="text-xs font-bold text-sky-700 uppercase tracking-wider mb-2">痛點 03</span>
+            <h3 class="text-xl font-black text-slate-900 mb-3 leading-snug">
+              長輩不擅長操作複雜手機 App，傳統鬧鐘關掉就忘
+            </h3>
+            <p class="text-slate-600 leading-relaxed flex-1">
+              市面上的提醒 App 字體小、按鈕多，長輩根本不會用；一般手機鬧鐘響了按掉後，去倒杯水就忘記要拿藥吃。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 三個步驟說明服務如何運作 ==================== -->
+    <section id="how-it-works" class="py-16 sm:py-24 bg-cream-50">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-14 sm:mb-16">
+          <span class="text-sm font-bold tracking-wider uppercase text-brand-600 bg-brand-100 px-3.5 py-1.5 rounded-full">簡單直覺零學習</span>
+          <h2 class="mt-4 text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+            只需 3 個步驟，把關愛放進每一天
+          </h2>
+          <p class="mt-3 text-base sm:text-lg text-slate-600">
+            設定交給子女，長輩只需在燈亮語音響起時「打開亮燈那一格」即可
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 relative">
+          <!-- 桌面版連接線 -->
+          <div class="hidden lg:block absolute top-14 left-[18%] right-[18%] h-0.5 bg-brand-200 z-0"></div>
+
+          <!-- 步驟一 -->
+          <div class="relative z-10 bg-white rounded-3xl p-7 sm:p-8 shadow-sm border border-slate-200/80 text-center flex flex-col items-center">
+            <div class="w-16 h-16 rounded-2xl bg-brand-600 text-white text-2xl font-black flex items-center justify-center shadow-md shadow-brand-600/20 mb-6">
+              1
+            </div>
+            <h3 class="text-xl font-black text-slate-900 mb-3">每週輕鬆分裝</h3>
+            <p class="text-slate-600 leading-relaxed">
+              週末回家時，子女或照護者依「早、中、晚、睡前」格位放入一週藥量，透過手機 App 簡單設定提醒時間與專屬語音。
+            </p>
+            <div class="mt-6 pt-4 border-t border-slate-100 w-full text-xs font-bold text-brand-700">
+              支援國語、台語親切語音錄製
+            </div>
+          </div>
+
+          <!-- 步驟二 -->
+          <div class="relative z-10 bg-white rounded-3xl p-7 sm:p-8 shadow-sm border border-slate-200/80 text-center flex flex-col items-center">
+            <div class="w-16 h-16 rounded-2xl bg-brand-600 text-white text-2xl font-black flex items-center justify-center shadow-md shadow-brand-600/20 mb-6">
+              2
+            </div>
+            <h3 class="text-xl font-black text-slate-900 mb-3">聲光雙重溫柔提醒</h3>
+            <p class="text-slate-600 leading-relaxed">
+              時間一到，藥盒自動發出清晰溫暖的語音提醒，對應的藥格同步亮起柔和燈光閃爍，長輩完全免看手機也能一眼看懂吃哪格。
+            </p>
+            <div class="mt-6 pt-4 border-t border-slate-100 w-full text-xs font-bold text-brand-700">
+              專屬獨立藥格亮燈，絕不拿錯重複吃
+            </div>
+          </div>
+
+          <!-- 步驟三 -->
+          <div class="relative z-10 bg-white rounded-3xl p-7 sm:p-8 shadow-sm border border-slate-200/80 text-center flex flex-col items-center">
+            <div class="w-16 h-16 rounded-2xl bg-brand-600 text-white text-2xl font-black flex items-center justify-center shadow-md shadow-brand-600/20 mb-6">
+              3
+            </div>
+            <h3 class="text-xl font-black text-slate-900 mb-3">服藥狀態即時同步</h3>
+            <p class="text-slate-600 leading-relaxed">
+              長輩開盒取藥後，內建感應器立即回傳，子女手機秒收安心通知；若超過 30 分鐘未取藥，系統將主動推播提醒您撥通電話關心。
+            </p>
+            <div class="mt-6 pt-4 border-t border-slate-100 w-full text-xs font-bold text-brand-700">
+              免綁定複雜設備，LINE 即可收通知
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 三個月費方案區塊 ($48 / $68 / $88) ==================== -->
+    <section id="pricing" class="py-16 sm:py-24 bg-white border-t border-slate-200/70">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-14 sm:mb-16">
+          <span class="text-sm font-bold tracking-wider uppercase text-brand-600 bg-brand-50 px-3.5 py-1.5 rounded-full">彈性訂閱・無綁約壓力</span>
+          <h2 class="mt-4 text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+            每天不到一杯咖啡的價格，買一份全天候的安心
+          </h2>
+          <p class="mt-3 text-base sm:text-lg text-slate-600">
+            所有方案均免高額硬體買斷費，專人協助設定到好。選擇最適合您家庭的守護方案：
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+          
+          <!-- 方案一：$48 輕量安心版 -->
+          <div class="bg-cream-50 rounded-3xl p-7 sm:p-8 border border-slate-200 flex flex-col justify-between transition-all hover:shadow-lg">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-black text-slate-900">輕量安心版</h3>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-200/80 text-slate-700">單一長輩入門</span>
+              </div>
+              <p class="text-sm text-slate-600 mb-6">適合單一長輩、每日固定 1~2 次基礎定時提醒需求。</p>
+              
+              <div class="flex items-baseline gap-1 mb-6 pb-6 border-b border-slate-200">
+                <span class="text-lg font-bold text-slate-500">$</span>
+                <span class="text-5xl font-black text-slate-900 tracking-tight">48</span>
+                <span class="text-base font-medium text-slate-500">/ 月</span>
+              </div>
+
+              <ul class="space-y-3.5 text-sm sm:text-base text-slate-700 mb-8">
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 text-brand-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span><strong>智能藥盒租借</strong>（含 7 日 28 格分裝盤）</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 text-brand-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span><strong>聲光雙重提醒</strong>（大音量語音 + 藥格閃燈）</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 text-brand-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span><strong>基礎 LINE / App 通知</strong>（綁定 1 位家屬）</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 text-brand-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span>遠端協助設定與教學</span>
+                </li>
+              </ul>
+            </div>
+
+            <button 
+              type="button"
+              onclick="handleInterestClick('輕量安心版 ($48/月)')"
+              class="w-full py-4 px-6 rounded-2xl bg-white hover:bg-brand-600 text-brand-700 hover:text-white border-2 border-brand-600 font-bold text-base sm:text-lg transition-all shadow-sm cursor-pointer">
+              我有興趣
+            </button>
+          </div>
+
+          <!-- 方案二：$68 家庭守護版（最受歡迎） -->
+          <div class="bg-brand-900 text-white rounded-3xl p-7 sm:p-8 border-2 border-brand-500 shadow-2xl shadow-brand-900/20 flex flex-col justify-between relative lg:-translate-y-3">
+            <!-- 最受歡迎推薦標籤 -->
+            <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-warm-accent text-white text-xs sm:text-sm font-black px-4 py-1.5 rounded-full shadow-md tracking-wide whitespace-nowrap">
+              ★ 最受歡迎・85% 上班族首選
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-4 mt-2">
+                <h3 class="text-xl font-black text-white">家庭守護版</h3>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-brand-700 text-brand-100">多時段慢性病推薦</span>
+              </div>
+              <p class="text-sm text-brand-100/90 mb-6">適合三餐飯後與睡前多時段用藥長輩，手足共同分擔照護壓力。</p>
+              
+              <div class="flex items-baseline gap-1 mb-6 pb-6 border-b border-brand-700">
+                <span class="text-lg font-bold text-brand-200">$</span>
+                <span class="text-5xl font-black text-white tracking-tight">68</span>
+                <span class="text-base font-medium text-brand-200">/ 月</span>
+              </div>
+
+              <ul class="space-y-3.5 text-sm sm:text-base text-brand-50 mb-8">
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span>包含「輕量安心版」所有完整功能</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span><strong>進階未服藥異常通報</strong>（超時自動多階段提醒）</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span><strong>多位家屬同步通知</strong>（最多綁定 4 位兄弟姊妹）</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span><strong>每月用藥紀錄報表</strong>（回診給醫師看超方便）</span>
+                </li>
+              </ul>
+            </div>
+
+            <button 
+              type="button"
+              onclick="handleInterestClick('家庭守護版 ($68/月)')"
+              class="w-full py-4 px-6 rounded-2xl bg-warm-accent hover:bg-warm-accentHover text-white font-black text-base sm:text-lg transition-all shadow-lg shadow-warm-accent/30 cursor-pointer">
+              我有興趣
+            </button>
+          </div>
+
+          <!-- 方案三：$88 全方位照護版 -->
+          <div class="bg-cream-50 rounded-3xl p-7 sm:p-8 border border-slate-200 flex flex-col justify-between transition-all hover:shadow-lg">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-black text-slate-900">全方位照護版</h3>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-brand-100 text-brand-700">雙親同住首選</span>
+              </div>
+              <p class="text-sm text-slate-600 mb-6">適合父母兩位皆需用藥，或獨居長輩需要最高規格主動關懷。</p>
+              
+              <div class="flex items-baseline gap-1 mb-6 pb-6 border-b border-slate-200">
+                <span class="text-lg font-bold text-slate-500">$</span>
+                <span class="text-5xl font-black text-slate-900 tracking-tight">88</span>
+                <span class="text-base font-medium text-slate-500">/ 月</span>
+              </div>
+
+              <ul class="space-y-3.5 text-sm sm:text-base text-slate-700 mb-8">
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 text-brand-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span>包含「家庭守護版」所有完整功能</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 text-brand-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span><strong>雙智能藥盒組</strong>（爸媽各一台，獨立分開提醒）</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 text-brand-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span><strong>專屬健康顧問電話關懷</strong>（異常未取藥協助致電）</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 text-brand-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span><strong>藥盒終身免費換新保固</strong>（摔落或故障直接換新）</span>
+                </li>
+              </ul>
+            </div>
+
+            <button 
+              type="button"
+              onclick="handleInterestClick('全方位照護版 ($88/月)')"
+              class="w-full py-4 px-6 rounded-2xl bg-white hover:bg-brand-600 text-brand-700 hover:text-white border-2 border-brand-600 font-bold text-base sm:text-lg transition-all shadow-sm cursor-pointer">
+              我有興趣
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 6. 頁尾資訊 ==================== -->
+  <footer class="bg-slate-900 text-slate-300 py-12 sm:py-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-8 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center font-black">
+              藥
+            </div>
+            <span class="text-xl font-black text-white tracking-tight">藥時提智能提醒服務</span>
+          </div>
+          <p class="text-sm text-slate-400 max-w-md leading-relaxed">
+            我們相信科技不該有年齡門檻。透過最簡單的聲光與即時連線，成為每一位忙碌上班族與年長父母之間最溫暖的橋樑。
+          </p>
+        </div>
+
+        <div class="text-sm space-y-2">
+          <p class="font-bold text-white">聯絡與客服諮詢</p>
+          <p class="text-slate-400">服務時間：週一至週六 09:00 – 20:00</p>
+          <p class="text-slate-400">客服信箱：care@yaoshiti-health.example.com</p>
+          <p class="text-slate-400">免付費諮詢專線：0800-888-520</p>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>© 2026 藥時提智能健康科技有限公司 版權所有。本產品為用藥提醒輔助設備，不替代醫師處方與醫療診斷。</p>
+        <div class="flex gap-6">
+          <a href="#pain-points" class="hover:text-slate-300 transition-colors">痛點共鳴</a>
+          <a href="#how-it-works" class="hover:text-slate-300 transition-colors">運作方式</a>
+          <a href="#pricing" class="hover:text-slate-300 transition-colors">月費方案</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 互動提示彈窗 (Modal) ==================== -->
+  <div id="interest-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 transform transition-all">
+      <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+
+      <h3 id="modal-title" class="text-xl sm:text-2xl font-black text-slate-900 mb-2">
+        感謝您對「藥時提」的興趣！
+      </h3>
+      <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-4">
+        您選擇的方案為：<br />
+        <span id="selected-plan-name" class="inline-block mt-1 px-3 py-1 rounded-lg bg-brand-50 text-brand-700 font-black text-base"></span>
+      </p>
+      <p class="text-xs sm:text-sm text-slate-500 mb-6 leading-relaxed">
+        點擊下方按鈕將為您開啟 Google 登記表單，留下聯絡方式後，專屬顧問將於 24 小時內與您聯繫並安排體驗。
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <a id="google-form-link" href="https://forms.google.com" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-base shadow-md transition-colors">
+          <span>前往填寫 Google 表單</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+          </svg>
+        </a>
+        <button id="close-modal-btn" type="button" class="py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base transition-colors">
+          稍後再看
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 原生 JavaScript 互動邏輯 ==================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. 手機版選單開關邏輯
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const iconOpen = document.getElementById('menu-icon-open');
+      const iconClose = document.getElementById('menu-icon-close');
+      const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+
+      function toggleMobileMenu() {
+        const isHidden = mobileMenu.classList.contains('hidden');
+        if (isHidden) {
+          mobileMenu.classList.remove('hidden');
+          iconOpen.classList.add('hidden');
+          iconClose.classList.remove('hidden');
+        } else {
+          mobileMenu.classList.add('hidden');
+          iconOpen.classList.remove('hidden');
+          iconClose.classList.add('hidden');
+        }
+      }
+
+      if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+      }
+
+      mobileLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+          iconOpen.classList.remove('hidden');
+          iconClose.classList.add('hidden');
+        });
+      });
+
+      // 2. 首屏「智能藥盒開盒取藥」互動模擬
+      const demoBtn = document.getElementById('demo-take-pill-btn');
+      const lunchSlot = document.getElementById('demo-lunch-slot');
+      const lunchSymbol = document.getElementById('demo-lunch-symbol');
+      const lunchStatus = document.getElementById('demo-lunch-status');
+      const pillboxIcon = document.getElementById('demo-pillbox-icon');
+      const notifCard = document.getElementById('demo-notification-card');
+      const notifText = document.getElementById('demo-notif-text');
+      const notifTime = document.getElementById('demo-notif-time');
+
+      let isPillTaken = false;
+
+      if (demoBtn) {
+        demoBtn.addEventListener('click', () => {
+          isPillTaken = !isPillTaken;
+
+          if (isPillTaken) {
+            // 切換為「已服藥安心狀態」
+            lunchSlot.className = 'p-2.5 rounded-xl bg-emerald-50 border-2 border-emerald-400 text-emerald-800 shadow-sm transition-all';
+            lunchSymbol.textContent = '✓';
+            lunchStatus.textContent = '12:32 已取藥';
+
+            pillboxIcon.classList.remove('pillbox-pulse', 'bg-brand-600');
+            pillboxIcon.classList.add('bg-emerald-600');
+
+            notifCard.className = 'flex items-start gap-3.5 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 transition-all';
+            notifTime.textContent = '12:32 剛剛';
+            notifText.innerHTML = '<strong>爸爸已打開午餐藥格取藥！</strong>您可以安心專注工作囉 ❤️';
+
+            demoBtn.textContent = '重置模擬狀態（再次體驗提醒）';
+            demoBtn.classList.replace('bg-brand-600', 'bg-slate-600');
+            demoBtn.classList.replace('hover:bg-brand-700', 'hover:bg-slate-700');
+          } else {
+            // 恢復為「提醒中狀態」
+            lunchSlot.className = 'p-2.5 rounded-xl bg-amber-50 border-2 border-amber-400 text-amber-900 shadow-sm transition-all';
+            lunchSymbol.textContent = '🔔';
+            lunchStatus.textContent = '閃燈語音中';
+
+            pillboxIcon.classList.add('pillbox-pulse', 'bg-brand-600');
+            pillboxIcon.classList.remove('bg-emerald-600');
+
+            notifCard.className = 'flex items-start gap-3.5 p-4 rounded-2xl bg-brand-50 border border-brand-200 transition-all';
+            notifTime.textContent = '剛剛';
+            notifText.textContent = '藥盒正溫柔語音提醒爸爸：「阿爸，中午飯後藥時間到囉！」';
+
+            demoBtn.textContent = '點擊模擬「長輩打開藥盒取藥」';
+            demoBtn.classList.replace('bg-slate-600', 'bg-brand-600');
+            demoBtn.classList.replace('hover:bg-slate-700', 'hover:bg-brand-700');
+          }
+        });
+      }
+
+      // 3. Google 表單預約彈窗控制
+      const modal = document.getElementById('interest-modal');
+      const selectedPlanSpan = document.getElementById('selected-plan-name');
+      const googleFormLink = document.getElementById('google-form-link');
+      const closeModalBtn = document.getElementById('close-modal-btn');
+
+      // 暴露給按鈕 onclick 呼叫
+      window.handleInterestClick = function(planName) {
+        selectedPlanSpan.textContent = planName;
+        // 將方案名稱帶入 Google 表單網址參數中（可替換為實際表單網址）
+        const encodedPlan = encodeURIComponent(planName);
+        googleFormLink.href = `https://forms.google.com/?plan=${encodedPlan}`;
+        
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      };
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      if (closeModalBtn) {
+        closeModalBtn.addEventListener('click', closeModal);
+      }
+
+      // 點擊彈窗外部遮罩關閉
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) {
+            closeModal();
+          }
+        });
+      }
+
+      // 按下 ESC 鍵關閉彈窗
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
